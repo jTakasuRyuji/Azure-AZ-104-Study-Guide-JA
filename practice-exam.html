@@ -359,6 +359,56 @@
     font-size: 0.96rem;
     padding: 0.68rem 1.45rem;
   }
+  /* Test-First Learning Method Sprint UI */
+  .tf-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 0.6rem; margin: 0.75rem 0 0.95rem; padding: 0.65rem 0.9rem;
+    background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+    border-radius: 5px; font-size: 0.84rem;
+  }
+  .conf-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+    margin-top: 1rem; padding: 0.65rem 0.85rem; border-radius: 5px;
+    background: var(--surface-alt); border: 1px solid var(--border);
+  }
+  .conf-label { font-size: 0.82rem; font-weight: 800; color: var(--muted); margin-right: 0.2rem; }
+  .conf-btn {
+    padding: 0.34rem 0.75rem; border-radius: 999px; border: 1.5px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  }
+  .conf-btn.active[data-conf="high"] { background: #dcfce7; border-color: #15803d; color: #14532d; }
+  .conf-btn.active[data-conf="mid"] { background: #fef3c7; border-color: #d97706; color: #78350f; }
+  .conf-btn.active[data-conf="low"] { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+  .zone-banner {
+    padding: 0.95rem 1.15rem; border-radius: 6px; margin: 1rem 0 1.2rem;
+    border-left: 6px solid var(--primary); background: var(--surface-alt);
+  }
+  .zone-banner.good { border-left-color: #15803d; background: rgba(21,128,61,0.1); }
+  .zone-banner.border { border-left-color: #d97706; background: rgba(217,119,6,0.12); }
+  .zone-banner.rebuild { border-left-color: #dc2626; background: rgba(220,38,38,0.1); }
+  .matrix-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55rem; margin: 0.6rem 0 1rem;
+  }
+  @media (max-width: 640px) { .matrix-grid { grid-template-columns: repeat(2, 1fr); } }
+  .mx-cell {
+    text-align: left; padding: 0.65rem 0.75rem; border-radius: 5px;
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+  }
+  .mx-cell:hover { border-color: var(--primary); }
+  .mx-cell.mx-danger { border-color: #dc2626; background: rgba(220,38,38,0.08); }
+  .mx-cell.mx-exclude { border-color: #15803d; background: rgba(21,128,61,0.08); }
+  .mx-code { font-size: 0.96rem; font-weight: 900; }
+  .mx-cnt { font-size: 1.25rem; font-weight: 900; float: right; }
+  .mx-desc { font-size: 0.74rem; color: var(--muted); margin-top: 0.2rem; }
+  .tf-loop-bar {
+    display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;
+    margin: 0.9rem 0 1.25rem; padding: 0.85rem 1rem; border-radius: 6px;
+    background: var(--surface-alt); border: 1px dashed var(--primary);
+  }
+  .q-quad-badge {
+    display: inline-block; padding: 0.12rem 0.5rem; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 800; border: 1px solid var(--border);
+  }
   .btn:hover:not(:disabled) { filter: brightness(0.95); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -482,6 +532,11 @@
       <div class="meta-box"><span class="meta-label">合格ライン（換算）</span><span class="meta-val" id="meta-pass"></span></div>
     </div>
 
+    <div class="tf-strip" id="tf-mastery-strip">
+      <span id="tf-mastery-text">📊 テストファースト履歴：未受験（まずは「初期診断10問スプリント」で現在地を測定しましょう）</span>
+      <button type="button" class="btn" id="btn-reset-mastery" style="padding:0.25rem 0.65rem; font-size:0.78rem;">履歴リセット</button>
+    </div>
+
     <div class="mode-grid" role="radiogroup" aria-label="受験モード選択">
       <label class="mode-card">
         <input type="radio" name="examMode" value="exam" checked>
@@ -493,8 +548,8 @@
       <label class="mode-card ta-card">
         <input type="radio" name="examMode" value="timeattack">
         <div>
-          <strong>🔥 タイムアタックモード（高難度・短時間）</strong>
-          <div style="font-size:0.83rem; color:var(--muted);">本試験のタフな難問を優先抽出し、5分・10分などの厳しい時間制限とペース計で瞬発力を鍛えます。</div>
+          <strong>⚡ テストファースト・スプリントモード</strong>
+          <div style="font-size:0.83rem; color:var(--muted);">「まず10問」初期診断・高難度5/10/15分スプリント・<code>↑○</code>除外の弱点リベンジで「ムダ・ムラ・ムリ」を排除します。</div>
         </div>
       </label>
       <label class="mode-card">
@@ -507,11 +562,13 @@
     </div>
 
     <div class="ta-config hidden" id="ta-config">
-      <div><strong>🔥 制限時間プリセット:</strong></div>
-      <div class="ta-presets" role="group" aria-label="タイムアタック時間">
-        <button type="button" class="preset-btn active" data-min="5" data-qs="6">5 分（タフ 6 問 / 50秒/問）</button>
-        <button type="button" class="preset-btn" data-min="10" data-qs="10">10 分（タフ 10 問 / 60秒/問）</button>
-        <button type="button" class="preset-btn" data-min="15" data-qs="14">15 分（全難問＋標準 14 問）</button>
+      <div><strong>⚡ スプリント種別（テストファースト学習法）:</strong></div>
+      <div class="ta-presets" role="group" aria-label="スプリントプリセット">
+        <button type="button" class="preset-btn active" data-sprint="diagnostic" data-min="10" data-qs="10">🩺 まず10問・初期診断（10分 / 全分野均等）</button>
+        <button type="button" class="preset-btn" data-sprint="sprint5" data-min="5" data-qs="6">🔥 5分ハード（高難度 6問 / 50秒/問）</button>
+        <button type="button" class="preset-btn" data-sprint="sprint10" data-min="10" data-qs="12">🔥 10分ハード（高難度 12問 / 50秒/問）</button>
+        <button type="button" class="preset-btn" data-sprint="sprint15" data-min="15" data-qs="18">🔥 15分ハード（高難度 18問 / 50秒/問）</button>
+        <button type="button" class="preset-btn" data-sprint="revenge" data-min="10" data-qs="10">🎯 弱点リベンジ（↑○除外・↑×最優先）</button>
       </div>
     </div>
 
@@ -548,6 +605,13 @@
     <p class="q-stem" id="q-text"></p>
     <div class="options-wrap" id="options-list"></div>
     <div class="multi-warn hidden" id="multi-warn" role="alert"></div>
+
+    <div class="conf-bar" role="group" aria-label="6象限マトリクス用 自信度記録">
+      <span class="conf-label">自信度（6象限記録）:</span>
+      <button type="button" class="conf-btn" data-conf="high" title="ショートカット: Q">↑ 自信あり（根拠あり）</button>
+      <button type="button" class="conf-btn active" data-conf="mid" title="ショートカット: W">→ 迷いあり（曖昧）</button>
+      <button type="button" class="conf-btn" data-conf="low" title="ショートカット: E">↓ 勘・わからない（KKD）</button>
+    </div>
 
     <div style="margin-top:1rem;" id="study-controls" class="hidden">
       <button type="button" class="btn btn-primary" id="btn-check-study">この問題の解答を確認</button>
@@ -597,9 +661,23 @@
       <button type="button" class="btn btn-primary" id="btn-retry">モード選択へ戻る</button>
     </div>
 
+    <div class="zone-banner" id="zone-banner">
+      <div style="font-weight:900; font-size:1rem;" id="zone-title"></div>
+      <div style="font-size:0.88rem; margin-top:0.25rem;" id="zone-desc"></div>
+    </div>
+
+    <h3 style="margin:0.2rem 0 0.35rem;">6象限マトリクス（自信度 × 正誤）— クリックで絞り込み</h3>
+    <div class="matrix-grid" id="matrix-grid"></div>
+
+    <div class="tf-loop-bar">
+      <button type="button" class="btn btn-primary" id="btn-copy-ai-prompt">🤖 これをAIに貼り付けて弱点分析（プロンプトをコピー）</button>
+      <button type="button" class="btn" id="btn-revenge-now">🔁 ↑○除外・リベンジスプリント開始</button>
+      <span id="copy-ai-status" style="font-size:0.82rem; font-weight:700; color:var(--success);"></span>
+    </div>
+
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.25rem;">
       <div>
-        <h3 style="margin-top:0;">分野別スコア分析</h3>
+        <h3 style="margin-top:0;">分野別スコア分析（ムラ可視化）</h3>
         <div id="domain-breakdown"></div>
       </div>
       <div>
@@ -610,10 +688,12 @@
 
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-top:1.5rem;">
       <h3 style="margin:0;">解答・解説レビュー</h3>
-      <div style="display:flex; gap:0.4rem;">
+      <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
         <button type="button" class="btn" id="rev-all">すべて</button>
+        <button type="button" class="btn" id="rev-danger">🚨 ↑× 危険な誤解</button>
+        <button type="button" class="btn" id="rev-non-master">↑○除外（伸び代のみ）</button>
         <button type="button" class="btn" id="rev-wrong">不正解のみ</button>
-        <button type="button" class="btn" id="rev-flagged">フラグ付きのみ</button>
+        <button type="button" class="btn" id="rev-flagged">フラグ付き</button>
       </div>
     </div>
     <div id="review-list"></div>
@@ -671,10 +751,46 @@ const EXAMS = {"AZ-104": {"code": "AZ-104", "title": "Microsoft Certified: Azure
 let currentExamKey = "AZ-104";
 let state = null;
 let timerHandle = null;
-let taMinutes = 5;
-let taQuestions = 6;
+let taSprintType = "diagnostic";
+let taMinutes = 10;
+let taQuestions = 10;
 let fontScale = 1.0;
 const $ = (id) => document.getElementById(id);
+
+const QUAD_META = {
+  "high_ok": { code: "↑○", label: "自信あり×正解", desc: "復習から完全除外（ムダ排除）", cls: "mx-exclude" },
+  "mid_ok":  { code: "→○", label: "迷い×正解", desc: "曖昧な正解・要定着", cls: "" },
+  "low_ok":  { code: "↓○", label: "勘×正解", desc: "まぐれ正解・要復習", cls: "" },
+  "high_ng": { code: "↑×", label: "自信あり×誤答", desc: "🚨 危険な誤解（最優先・なぜなぜ分析）", cls: "mx-danger" },
+  "mid_ng":  { code: "→×", label: "迷い×誤答", desc: "惜しい伸び代・解説で補強", cls: "" },
+  "low_ng":  { code: "↓×", label: "勘×誤答", desc: "知識不足・ガイドで基礎確認", cls: "" },
+};
+
+function masteryKey(code) { return `tf_cbt_mastery_v1_${code}`; }
+function loadMastery(code) {
+  try { return JSON.parse(localStorage.getItem(masteryKey(code)) || "{}"); } catch { return {}; }
+}
+function saveMastery(code, map) {
+  try { localStorage.setItem(masteryKey(code), JSON.stringify(map)); } catch {}
+}
+function getQuadKey(q) {
+  const c = state.confidence[q.id] || "mid";
+  return `${c}_${isCorrect(q) ? "ok" : "ng"}`;
+}
+
+function refreshMasteryStrip(ex) {
+  const m = loadMastery(ex.code);
+  const vals = Object.values(m);
+  const mastered = vals.filter(v => v === "high_ok").length;
+  const danger = vals.filter(v => v === "high_ng").length;
+  const remaining = Math.max(0, ex.questions.length - mastered);
+  const el = $("tf-mastery-text");
+  if (!vals.length) {
+    el.textContent = `📊 テストファースト履歴：未受験（まずは「まず10問・初期診断」で現在地を測定しましょう）`;
+  } else {
+    el.innerHTML = `📊 テストファースト累積：<strong>↑○ 除外済 ${mastered}/${ex.questions.length}問</strong> ｜ <strong style="color:var(--danger);">🚨 ↑× 危険な誤解 ${danger}問</strong> ｜ 残り伸び代 <strong>${remaining}問</strong>`;
+  }
+}
 
 function loadExamMeta(key) {
   currentExamKey = key;
@@ -689,6 +805,7 @@ function loadExamMeta(key) {
   $("meta-pass").textContent = `${ex.passingScore} / 1,000`;
   if (ex.syllabusUrl) $("btn-syllabus").href = ex.syllabusUrl;
   if (ex.guideUrl) $("btn-guide").href = ex.guideUrl;
+  refreshMasteryStrip(ex);
   document.querySelectorAll(".exam-tab").forEach(b => b.classList.toggle("active", b.dataset.exam === key));
 }
 
@@ -722,20 +839,55 @@ function isCorrect(q) {
   return u.length === a.length && u.every((v,i)=>v===a[i]);
 }
 
-function startExam() {
+function selectBalancedDiagnostic(ex, targetN) {
+  const byDom = ex.domains.map((_, d) => shuffle(ex.questions.filter(q => q.domain === d)));
+  const picked = [];
+  let round = 0;
+  while (picked.length < targetN && round < 20) {
+    for (const bucket of byDom) {
+      if (bucket[round] && picked.length < targetN) picked.push(bucket[round]);
+    }
+    round++;
+  }
+  return picked;
+}
+
+function startExam(customOpts) {
   const ex = EXAMS[currentExamKey];
-  const mode = document.querySelector('input[name="examMode"]:checked').value;
+  const mode = (customOpts && customOpts.mode) || document.querySelector('input[name="examMode"]:checked').value;
   const doShuffle = $("opt-shuffle").checked;
+  const sprintType = (customOpts && customOpts.sprintType) || taSprintType;
   let qs;
   let durationSec;
+  let sprintLabel = "";
 
-  if (mode === "timeattack") {
-    const hardQs = doShuffle ? shuffle(ex.questions.filter(q => q.difficulty === "hard")) : ex.questions.filter(q => q.difficulty === "hard");
-    const stdQs = doShuffle ? shuffle(ex.questions.filter(q => q.difficulty !== "hard")) : ex.questions.filter(q => q.difficulty !== "hard");
+  if (customOpts && Array.isArray(customOpts.customQuestions) && customOpts.customQuestions.length) {
+    qs = doShuffle ? shuffle(customOpts.customQuestions) : customOpts.customQuestions.slice();
+    durationSec = Math.max(180, qs.length * 60);
+    sprintLabel = `🎯 ↑○除外・リベンジスプリント（厳選 ${qs.length} 問 / 目標 60秒/問）`;
+  } else if (mode === "timeattack") {
     const targetN = Math.min(taQuestions, ex.questions.length);
-    qs = hardQs.concat(stdQs).slice(0, targetN);
-    if (doShuffle) qs = shuffle(qs);
-    durationSec = taMinutes * 60;
+    if (sprintType === "diagnostic") {
+      qs = selectBalancedDiagnostic(ex, Math.min(10, ex.questions.length));
+      durationSec = 10 * 60;
+      sprintLabel = `🩺 まず10問・初期診断スプリント（10分 / 全分野均等 ${qs.length} 問）`;
+    } else if (sprintType === "revenge") {
+      const m = loadMastery(ex.code);
+      const prio = { high_ng: 0, mid_ng: 1, low_ng: 2, low_ok: 3, mid_ok: 4 };
+      const pool = ex.questions.filter(q => m[q.id] !== "high_ok");
+      const basePool = pool.length ? pool : ex.questions.slice();
+      basePool.sort((a, b) => (prio[m[a.id]] ?? 5) - (prio[m[b.id]] ?? 5));
+      qs = basePool.slice(0, Math.min(10, basePool.length));
+      durationSec = Math.max(180, qs.length * 60);
+      sprintLabel = `🎯 弱点リベンジ（↑○除外・↑×最優先 / ${qs.length} 問）`;
+    } else {
+      const hardQs = doShuffle ? shuffle(ex.questions.filter(q => q.difficulty === "hard")) : ex.questions.filter(q => q.difficulty === "hard");
+      const stdQs = doShuffle ? shuffle(ex.questions.filter(q => q.difficulty !== "hard")) : ex.questions.filter(q => q.difficulty !== "hard");
+      qs = hardQs.concat(stdQs).slice(0, targetN);
+      if (doShuffle) qs = shuffle(qs);
+      durationSec = taMinutes * 60;
+      sprintLabel = `🔥 ハードスプリント（${taMinutes} 分 / 高難度優先 ${qs.length} 問）`;
+    }
   } else {
     qs = doShuffle ? shuffle(ex.questions) : ex.questions.slice();
     durationSec = ex.durationMinutes * 60;
@@ -744,9 +896,12 @@ function startExam() {
   state = {
     exam: ex,
     mode,
+    sprintType: mode === "timeattack" ? sprintType : null,
+    sprintLabel,
     questions: qs,
     index: 0,
     answers: {},
+    confidence: {},
     flags: new Set(),
     struck: {},
     highlights: {},
@@ -770,7 +925,7 @@ function startExam() {
 
   if (mode === "timeattack") {
     $("ta-banner").classList.remove("hidden");
-    $("ta-banner-title").textContent = `🔥 タイムアタックモード（${taMinutes} 分 / 厳選 ${qs.length} 問・高難度優先）`;
+    $("ta-banner-title").textContent = sprintLabel;
   } else {
     $("ta-banner").classList.add("hidden");
   }
@@ -918,6 +1073,10 @@ function renderQuestion() {
     fb.classList.add("hidden");
   }
 
+  // Confidence bar sync
+  const curConf = state.confidence[q.id] || "mid";
+  document.querySelectorAll(".conf-btn").forEach(b => b.classList.toggle("active", b.dataset.conf === curConf));
+
   // Top & Bottom bars
   const flagged = state.flags.has(q.id);
   const fBtn = $("btn-flag-top");
@@ -976,6 +1135,58 @@ function openFinishDialog() {
   $("finish-dialog").showModal();
 }
 
+function buildAiWeaknessPrompt(zoneTitle, pct, passPct, quadCounts) {
+  const ex = state.exam;
+  const letters = ["A", "B", "C", "D", "E", "F"];
+  const domainLines = ex.domains.map((dn, di) => {
+    const qs = state.questions.filter(q => q.domain === di);
+    if (!qs.length) return null;
+    const c = qs.filter(isCorrect).length;
+    return `- ${dn}: ${c}/${qs.length} (${Math.round(c / qs.length * 100)}%)`;
+  }).filter(Boolean).join("\n");
+
+  const prioOrder = { high_ng: 0, mid_ng: 1, low_ng: 2, low_ok: 3, mid_ok: 4 };
+  const targets = state.questions
+    .filter(q => getQuadKey(q) !== "high_ok")
+    .sort((a, b) => (prioOrder[getQuadKey(a)] ?? 9) - (prioOrder[getQuadKey(b)] ?? 9))
+    .slice(0, 12);
+
+  const qDetails = targets.length ? targets.map((q, i) => {
+    const qk = getQuadKey(q);
+    const qm = QUAD_META[qk];
+    const us = (state.answers[q.id] || []).slice().sort((a,b)=>a-b);
+    const uStr = us.length ? us.map(k => `${letters[k]}. ${q.options[k]}`).join(" / ") : "未回答";
+    const aStr = q.answer.map(k => `${letters[k]}. ${q.options[k]}`).join(" / ");
+    return `### [${i + 1}] 象限: ${qm.code}（${qm.label}）｜ 分野: ${ex.domains[q.domain]}
+- 問題: ${q.text}
+- 私の解答: ${uStr}
+- 正解: ${aStr}
+- 解説: ${q.explanation}`;
+  }).join("\n\n") : "（全問 ↑○ 自信あり×正解 でした！本番デプロイ前の最終確認として発展的なひっかけ論点を1問出題してください）";
+
+  return `あなたは著書『テストファースト学習法』の Human-in-the-Loop 学習コーチです。
+以下の CBT スプリント受験結果をもとに、ムダ・ムラ・ムリを排除した弱点分析と壁打ちをお願いします。
+
+# 受験サマリー
+- 試験: ${ex.title}
+- モード: ${state.mode === "timeattack" ? state.sprintLabel : state.mode === "study" ? "学習モード" : "本試験モード"}
+- 正答率: ${pct}%（合格基準目安: ${passPct}%）
+- 良品条件判定: ${zoneTitle}
+- 6象限マトリクス: ↑○(除外)=${quadCounts.high_ok} / →○=${quadCounts.mid_ok} / ↓○=${quadCounts.low_ok} / 🚨↑×(危険な誤解)=${quadCounts.high_ng} / →×=${quadCounts.mid_ng} / ↓×=${quadCounts.low_ng}
+
+# 分野別正答率（ムラ確認）
+${domainLines}
+
+# 要補強・誤解問題（↑○ 除外済・↑× 最優先）
+${qDetails}
+
+# あなたへの依頼
+1. **🚨 ↑×（自信あり×誤答）の「なぜなぜ分析」**：私がなぜ誤った選択肢を自信満々に選んだのか、誤解の根本原因と正しい判断基準をズバリ指摘してください。
+2. **「ムラ」の特定**：分野別の偏りから、次にピンポイントで潰すべき1〜2論点を挙げてください。
+3. **次の15分アクションプラン**：合格ライン+20%（良品ゾーン）へ到達するための最小コストの打ち手を3つ提案してください。
+4. **壁打ちスタート**：最も優先度の高い弱点について、オリジナルの類題を1問だけ出題して私の回答を待ってください（答えは先に書かないでください）。`;
+}
+
 function finishExam() {
   clearInterval(timerHandle);
   $("exam-workspace").classList.add("hidden");
@@ -989,16 +1200,86 @@ function finishExam() {
 
   const total = state.questions.length;
   const ok = state.questions.filter(isCorrect).length;
+  const pct = Math.round((ok / total) * 100);
+  const passPct = Math.round(state.exam.passingScore / 10);
   const score = Math.round(100 + (ok / total) * 900);
   const pass = score >= state.exam.passingScore;
   const elapsed = Math.max(1, Math.round((Date.now() - state.startTime) / 1000));
   const avgSec = Math.round(elapsed / total);
-  const modeLabel = state.mode === "timeattack" ? `🔥 タイムアタック (${taMinutes}分)` : state.mode === "study" ? "学習モード" : "本試験モード";
+  const modeLabel = state.mode === "timeattack" ? state.sprintLabel : state.mode === "study" ? "学習モード" : "本試験モード";
 
   $("score-hero").className = `score-hero ${pass ? "pass" : "fail"}`;
   $("res-status").textContent = `${modeLabel} — ${pass ? "PASS（合格ライン達成）" : "FAIL（復習して再挑戦）"}`;
   $("res-score").textContent = `${score} / 1,000`;
-  $("res-detail").textContent = `正答数: ${ok} / ${total} 問 (${Math.round(ok/total*100)}%) | 合格基準: ${state.exam.passingScore} | 所要時間: ${formatTime(elapsed)} (平均 ${avgSec} 秒/問)`;
+  $("res-detail").textContent = `正答数: ${ok} / ${total} 問 (${pct}%) | 合格基準: ${state.exam.passingScore} (${passPct}%) | 所要時間: ${formatTime(elapsed)} (平均 ${avgSec} 秒/問)`;
+
+  // 1. Quantitative 3-Zone Verdict (テストファースト学習法 第2章 2.3)
+  let zoneCls, zoneTitle, zoneDesc;
+  if (pct >= Math.min(100, passPct + 20)) {
+    zoneCls = "good";
+    zoneTitle = `🟢 良品ゾーン（合格ライン +20% 以上：${pct}%）— 即受験（本番デプロイ）推奨！`;
+    zoneDesc = "これ以上の深追いは「ムダ」になりやすい水準です。記憶が熱い（ホットキャッシュ）うちに試験予約を入れて本番デプロイへ進みましょう。";
+  } else if (pct <= Math.max(0, passPct - 20)) {
+    zoneCls = "rebuild";
+    zoneTitle = `🔴 要リビルドゾーン（合格ライン −20% 以下：${pct}%）— 基礎からの学び直し`;
+    zoneDesc = "問題演習の丸暗記に走ると「ムリ」が生じます。まずは学習ガイドや公式シラバスで前提知識の土台を組み直してから再スプリントしましょう。";
+  } else {
+    zoneCls = "border";
+    zoneTitle = `🟡 ボーダーゾーン（合格ライン前後：${pct}%）— 弱点補強フェーズ`;
+    zoneDesc = "闇雲に問題数を増やすのではなく、下の6象限の「↑×（自信満々の誤答）」と特定1〜2分野の「ムラ」をピンポイントで潰しましょう。";
+  }
+  $("zone-banner").className = `zone-banner ${zoneCls}`;
+  $("zone-title").textContent = zoneTitle;
+  $("zone-desc").textContent = zoneDesc;
+
+  // 2. 6-Quadrant Matrix & localStorage persistence
+  const mastery = loadMastery(state.exam.code);
+  const quadCounts = { high_ok: 0, mid_ok: 0, low_ok: 0, high_ng: 0, mid_ng: 0, low_ng: 0 };
+  state.questions.forEach(q => {
+    const qk = getQuadKey(q);
+    quadCounts[qk]++;
+    mastery[q.id] = qk;
+  });
+  saveMastery(state.exam.code, mastery);
+  refreshMasteryStrip(state.exam);
+
+  const mGrid = $("matrix-grid");
+  mGrid.innerHTML = "";
+  ["high_ok", "mid_ok", "low_ok", "high_ng", "mid_ng", "low_ng"].forEach(qk => {
+    const meta = QUAD_META[qk];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `mx-cell ${meta.cls}`;
+    btn.innerHTML = `<span class="mx-cnt">${quadCounts[qk]}</span><div class="mx-code">${meta.code} ${meta.label}</div><div class="mx-desc">${meta.desc}</div>`;
+    btn.addEventListener("click", () => renderReview(`quad:${qk}`));
+    mGrid.append(btn);
+  });
+
+  // 3. Feedback loop buttons (Revenge Sprint & AI Weakness Prompt Copy)
+  const nonMastered = state.questions.filter(q => getQuadKey(q) !== "high_ok");
+  const revBtn = $("btn-revenge-now");
+  revBtn.disabled = nonMastered.length === 0;
+  revBtn.textContent = nonMastered.length
+    ? `🔁 ↑○除外・リベンジスプリント開始（残り ${nonMastered.length} 問）`
+    : "🎉 全問 ↑○ クリア！（復習不要）";
+  revBtn.onclick = () => startExam({ mode: "timeattack", sprintType: "revenge", customQuestions: nonMastered });
+
+  const aiPrompt = buildAiWeaknessPrompt(zoneTitle, pct, passPct, quadCounts);
+  $("copy-ai-status").textContent = "";
+  $("btn-copy-ai-prompt").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(aiPrompt);
+      $("copy-ai-status").textContent = "✓ コピーしました！そのまま ChatGPT / Gemini / Claude に貼り付けてください";
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = aiPrompt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      $("copy-ai-status").textContent = "✓ コピーしました！そのままAIに貼り付けてください";
+    }
+  };
 
   // Domain breakdown
   const db = $("domain-breakdown"); db.innerHTML = "";
@@ -1038,18 +1319,24 @@ function renderReview(filterType) {
   const letters = ["A", "B", "C", "D", "E", "F"];
   state.questions.forEach((q, idx) => {
     const ok = isCorrect(q);
+    const qk = getQuadKey(q);
     if (filterType === "wrong" && ok) return;
     if (filterType === "flagged" && !state.flags.has(q.id)) return;
+    if (filterType === "danger" && qk !== "high_ng") return;
+    if (filterType === "non_master" && qk === "high_ok") return;
+    if (filterType.startsWith("quad:") && qk !== filterType.slice(5)) return;
+    const qm = QUAD_META[qk];
     const us = (state.answers[q.id] || []).slice().sort((a,b)=>a-b);
     const uStr = us.length ? us.map(i => `${letters[i]}. ${q.options[i]}`).join(" / ") : "未回答";
     const aStr = q.answer.map(i => `${letters[i]}. ${q.options[i]}`).join(" / ");
     const hardTag = q.difficulty === "hard" ? ' <span class="badge hard">🔥 高難度</span>' : "";
     const flTag = state.flags.has(q.id) ? ' <span class="badge" style="color:var(--flag);">⚑ Flagged</span>' : "";
+    const qTag = ` <span class="q-quad-badge">${qm.code} ${qm.label}</span>`;
     const card = document.createElement("article");
     card.className = `rev-card ${ok ? "ok" : "ng"}`;
     card.innerHTML = `
       <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem;">
-        <strong>Question ${idx + 1} — ${ok ? "✓ 正解" : "✕ 不正解"}${hardTag}${flTag}</strong>
+        <strong>Question ${idx + 1} — ${ok ? "✓ 正解" : "✕ 不正解"}${qTag}${hardTag}${flTag}</strong>
         <span class="badge">${state.exam.domains[q.domain]}</span>
       </div>
       <p style="margin:0.35rem 0 0.65rem;">${q.text}</p>
@@ -1087,13 +1374,26 @@ document.querySelectorAll('input[name="examMode"]').forEach(r => {
 });
 document.querySelectorAll(".preset-btn").forEach(btn => {
   btn.addEventListener("click", () => {
+    taSprintType = btn.dataset.sprint || "sprint5";
     taMinutes = Number(btn.dataset.min);
     taQuestions = Number(btn.dataset.qs);
     document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b === btn));
   });
 });
+document.querySelectorAll(".conf-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (!state) return;
+    state.confidence[state.questions[state.index].id] = btn.dataset.conf;
+    document.querySelectorAll(".conf-btn").forEach(b => b.classList.toggle("active", b === btn));
+  });
+});
+$("btn-reset-mastery").addEventListener("click", () => {
+  const ex = EXAMS[currentExamKey];
+  saveMastery(ex.code, {});
+  refreshMasteryStrip(ex);
+});
 
-$("btn-start").addEventListener("click", startExam);
+$("btn-start").addEventListener("click", () => startExam());
 $("hdr-timer-btn").addEventListener("click", () => {
   if (!state) return;
   state.timerHidden = !state.timerHidden;
@@ -1147,8 +1447,11 @@ $("finish-dialog").addEventListener("close", (e) => {
 $("btn-retry").addEventListener("click", () => {
   $("result-screen").classList.add("hidden");
   $("start-screen").classList.remove("hidden");
+  refreshMasteryStrip(EXAMS[currentExamKey]);
 });
 $("rev-all").addEventListener("click", () => renderReview("all"));
+$("rev-danger").addEventListener("click", () => renderReview("danger"));
+$("rev-non-master").addEventListener("click", () => renderReview("non_master"));
 $("rev-wrong").addEventListener("click", () => renderReview("wrong"));
 $("rev-flagged").addEventListener("click", () => renderReview("flagged"));
 
@@ -1171,6 +1474,10 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault(); $("btn-prev").click();
   } else if (e.altKey && e.key.toLowerCase() === "f") {
     e.preventDefault(); $("btn-flag-top").click();
+  } else if (!e.altKey && !e.ctrlKey && !e.metaKey && ["q","w","e"].includes(e.key.toLowerCase())) {
+    const map = { q: "high", w: "mid", e: "low" };
+    const btn = document.querySelector(`.conf-btn[data-conf="${map[e.key.toLowerCase()]}"]`);
+    if (btn) btn.click();
   } else if (/^[1-5]$/.test(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) {
     const idx = Number(e.key) - 1;
     const inputs = $("options-list").querySelectorAll("input");
